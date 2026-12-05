@@ -40,18 +40,16 @@ body {
   -webkit-user-select: none;
   touch-action: manipulation;
 }
-/* Halloween (October, or the pumpkin switch): a spooky tablecloth. See src/halloween.js */
+/* Halloween (October, or picked in the theme chooser): a spooky tablecloth. See src/halloween.js */
 body.halloween { --cloth: #2d2347; --check: rgba(255, 140, 26, .16); }
 body.halloween .bar h1 span { -webkit-text-stroke-color: #fff6e0; }
 body.halloween .steps li:not(.now):not(.done):not(.need) { background: rgba(255,255,255,.85); }
 body.halloween .tray .hint:not(.said) { color: #fff6e0; }
-#spooky[aria-pressed="true"] { background: #ff8c1a; }
-/* Christmas (12 November to 6 January, or the Christmas tree switch): a red and green tablecloth. See src/christmas.js */
+/* Christmas (12 November to 6 January, or picked in the theme chooser): a red and green tablecloth. See src/christmas.js */
 body.christmas { --cloth: #1f6b3a; --check: rgba(232, 49, 47, .32); }
 body.christmas .bar h1 span { -webkit-text-stroke-color: #fff6e0; }
 body.christmas .steps li:not(.now):not(.done):not(.need) { background: rgba(255,255,255,.85); }
 body.christmas .tray .hint:not(.said) { color: #fff6e0; }
-#merry[aria-pressed="true"] { background: #3fae4f; }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
 [hidden] { display: none !important; }
@@ -248,6 +246,22 @@ body.holding .work canvas { cursor: grabbing; }
 /* Back to Toy Box */
 .toybox-btn { flex-shrink: 0; text-decoration: none; }
 .toybox-btn svg { width: 26px; height: 26px; }
+/* Theme chooser (start screen): one pick from Auto (by the date), Everyday, Halloween and Christmas */
+.theme-pick { display: inline-flex; gap: 2px; padding: 4px; max-width: 100%; box-sizing: border-box; background: #fff; border: 3px solid #26314a; border-radius: 999px; box-shadow: 0 4px 0 #26314a; }
+.theme-pick button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 66px; min-height: 54px; margin: 0; padding: 4px 8px 3px; border: 0; border-radius: 999px; background: none; color: #26314a; font-family: inherit; font-size: 13px; font-weight: 800; line-height: 1.1; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.theme-pick svg { width: 26px; height: 26px; flex: none; }
+.theme-pick button[aria-checked="true"] { background: #ffd23f; color: #26314a; box-shadow: inset 0 0 0 2px #26314a; }
+.theme-pick button:focus-visible { outline: 3px solid #2e8ae6; outline-offset: 2px; }
+@media (max-width: 380px) { .theme-pick button { min-width: 58px; padding-inline: 5px; font-size: 12px; } }
+/* The theme button shows the look that's on, and opens the theme chooser */
+#theme-btn svg { width: 28px; height: 28px; display: none; }
+body:not(.halloween):not(.christmas) #theme-btn .look-everyday, body.halloween #theme-btn .look-halloween, body.christmas #theme-btn .look-christmas { display: block; }
+#theme-btn[aria-expanded="true"] { box-shadow: inset 0 0 0 3px #26314a; }
+.theme-pop { position: fixed; z-index: 40; top: calc(env(safe-area-inset-top, 0px) + 64px); right: calc(env(safe-area-inset-right, 0px) + 8px); max-width: calc(100vw - 16px); box-sizing: border-box; padding: 6px 10px 12px; text-align: center; background: #fff; border: 3px solid #26314a; border-radius: 22px; box-shadow: 0 6px 0 rgba(0,0,0,.18); }
+.theme-pop-title { margin: 0 0 6px; font-weight: 800; font-size: 15px; color: #26314a; }
+.theme-pop .theme-pick { box-shadow: none; }
+.bar { position: relative; }
+.theme-pop { position: absolute; top: calc(100% + 8px); right: 0; }
 </style>
 </head>
 <body>
@@ -262,15 +276,19 @@ body.holding .work canvas { cursor: grabbing; }
     <button class="icon-btn" id="restart" aria-label="Start this pizza again">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>
     </button>
-    <button class="icon-btn" id="spooky" aria-label="Halloween" aria-pressed="false">
-      <svg viewBox="0 0 32 32" aria-hidden="true" stroke="#26314a" stroke-width="2" stroke-linejoin="round"><path d="M15 8l-1-5 4 0-1 5z" fill="#6d8f2e"/><ellipse cx="11" cy="18" rx="8" ry="10" fill="#ffa040"/><ellipse cx="21" cy="18" rx="8" ry="10" fill="#ffa040"/><ellipse cx="16" cy="18" rx="6" ry="10.5" fill="#ffb760"/><path d="M10 16h4l-2-3zM18 16h4l-2-3zM10 21q6 5 12 0q-6 2-12 0z" fill="#26314a" stroke-width="1"/></svg>
-    </button>
-    <button class="icon-btn" id="merry" aria-label="Christmas" aria-pressed="false">
-      <svg viewBox="0 0 32 32" aria-hidden="true" stroke="#26314a" stroke-width="2" stroke-linejoin="round"><path d="M14 25h4v5h-4z" fill="#8a5232"/><path d="M16 4l-8 10h4l-6 8h5l-5 6h20l-5-6h5l-6-8h4z" fill="#3fae4f"/><circle cx="13" cy="17" r="1.6" fill="#ff5a5f" stroke="none"/><circle cx="19" cy="21" r="1.6" fill="#ffc83d" stroke="none"/><circle cx="17" cy="12" r="1.6" fill="#7cc6ff" stroke="none"/><path d="M16 1.5l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="#ffc83d" stroke-width="1"/></svg>
-    </button>
+    <button class="icon-btn" id="theme-btn" aria-label="Theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-pop"><svg class="look-everyday" viewBox="0 0 32 32" aria-hidden="true"><g stroke="#26314a" stroke-width="2.2" stroke-linecap="round"><path d="M16 2.5v3.500M16 26v3.500M2.500 16H6M26 16h3.500M6.500 6.500l2.500 2.500M23 23l2.500 2.500M6.500 25.500 9 23M23 9l2.500-2.500"/><circle cx="16" cy="16" r="7" fill="#ffd23f"/></g><path d="M13 17.500q3 2.500 6 0" fill="none" stroke="#26314a" stroke-width="1.6" stroke-linecap="round"/><circle cx="13.500" cy="14.500" r="1" fill="#26314a"/><circle cx="18.500" cy="14.500" r="1" fill="#26314a"/></svg><svg class="look-halloween" viewBox="0 0 32 32" aria-hidden="true" stroke="#26314a" stroke-width="2" stroke-linejoin="round"><path d="M15 8l-1-5 4 0-1 5z" fill="#6d8f2e"/><ellipse cx="11" cy="18" rx="8" ry="10" fill="#ffa040"/><ellipse cx="21" cy="18" rx="8" ry="10" fill="#ffa040"/><ellipse cx="16" cy="18" rx="6" ry="10.500" fill="#ffb760"/><path d="M10 16h4l-2-3zM18 16h4l-2-3zM10 21q6 5 12 0q-6 2-12 0z" fill="#26314a" stroke-width="1"/></svg><svg class="look-christmas" viewBox="0 0 32 32" aria-hidden="true" stroke="#26314a" stroke-width="2" stroke-linejoin="round"><path d="M14 25h4v5h-4z" fill="#8a5232"/><path d="M16 4l-8 10h4l-6 8h5l-5 6h20l-5-6h5l-6-8h4z" fill="#3fae4f"/><circle cx="13" cy="17" r="1.600" fill="#ff5a5f" stroke="none"/><circle cx="19" cy="21" r="1.600" fill="#ffc83d" stroke="none"/><circle cx="17" cy="12" r="1.600" fill="#7cc6ff" stroke="none"/><path d="M16 1.500l1.200 2.600 2.800.3-2.100 1.900.6 2.800-2.500-1.400-2.500 1.400.6-2.800-2.100-1.900 2.800-.3z" fill="#ffc83d" stroke-width="1"/></svg></button>
     <button class="icon-btn" id="mute" aria-label="Sound on">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
     </button>
+    <div class="theme-pop" id="theme-pop" hidden>
+      <p class="theme-pop-title" aria-hidden="true">Theme</p>
+      <div class="theme-pick" id="theme-pick" role="radiogroup" aria-label="Theme">
+        <button type="button" role="radio" aria-checked="false" data-theme="auto" title="Goes by the date: Halloween in October, Christmas from 12 November to 6 January"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#26314a" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="7" width="24" height="21" rx="3" fill="#fff"/><path d="M4 10a3 3 0 0 1 3-3h18a3 3 0 0 1 3 3v3H4z" fill="#ff5a6e"/><path d="M10 4v5M22 4v5" stroke-linecap="round"/><path d="M16 15.5l1.5 3 3.300.4-2.400 2.300.6 3.300-3-1.600-3 1.600.6-3.300-2.400-2.300 3.300-.4z" fill="#ffd23f" stroke-width="1.6"/></g></svg>Auto</button>
+        <button type="button" role="radio" aria-checked="false" data-theme="everyday"><svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#26314a" stroke-width="2.2" stroke-linecap="round"><path d="M16 2.5v3.500M16 26v3.500M2.500 16H6M26 16h3.500M6.500 6.500l2.500 2.500M23 23l2.500 2.500M6.500 25.500 9 23M23 9l2.500-2.500"/><circle cx="16" cy="16" r="7" fill="#ffd23f"/></g><path d="M13 17.500q3 2.500 6 0" fill="none" stroke="#26314a" stroke-width="1.6" stroke-linecap="round"/><circle cx="13.500" cy="14.500" r="1" fill="#26314a"/><circle cx="18.500" cy="14.500" r="1" fill="#26314a"/></svg>Everyday</button>
+        <button type="button" role="radio" aria-checked="false" data-theme="halloween"><svg viewBox="0 0 32 32" aria-hidden="true" stroke="#26314a" stroke-width="2" stroke-linejoin="round"><path d="M15 8l-1-5 4 0-1 5z" fill="#6d8f2e"/><ellipse cx="11" cy="18" rx="8" ry="10" fill="#ffa040"/><ellipse cx="21" cy="18" rx="8" ry="10" fill="#ffa040"/><ellipse cx="16" cy="18" rx="6" ry="10.500" fill="#ffb760"/><path d="M10 16h4l-2-3zM18 16h4l-2-3zM10 21q6 5 12 0q-6 2-12 0z" fill="#26314a" stroke-width="1"/></svg>Halloween</button>
+        <button type="button" role="radio" aria-checked="false" data-theme="christmas"><svg viewBox="0 0 32 32" aria-hidden="true" stroke="#26314a" stroke-width="2" stroke-linejoin="round"><path d="M14 25h4v5h-4z" fill="#8a5232"/><path d="M16 4l-8 10h4l-6 8h5l-5 6h20l-5-6h5l-6-8h4z" fill="#3fae4f"/><circle cx="13" cy="17" r="1.600" fill="#ff5a5f" stroke="none"/><circle cx="19" cy="21" r="1.600" fill="#ffc83d" stroke="none"/><circle cx="17" cy="12" r="1.600" fill="#7cc6ff" stroke="none"/><path d="M16 1.500l1.200 2.600 2.800.3-2.100 1.900.6 2.800-2.500-1.400-2.500 1.400.6-2.800-2.100-1.900 2.800-.3z" fill="#ffc83d" stroke-width="1"/></svg>Christmas</button>
+      </div>
+    </div>
   </header>
 
   <ol class="steps" id="steps" aria-label="Pizza stages">

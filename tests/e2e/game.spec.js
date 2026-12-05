@@ -347,37 +347,63 @@ test.describe("with reduced motion", () => {
   });
 });
 
+// The theme chooser opens from the button in the top bar.
+async function pickTheme(page, name) {
+  await page.locator("#theme-btn").click();
+  await page.getByRole("radio", { name }).click();
+  await expect(page.locator("#theme-pop")).toBeHidden();
+}
+const themeRadio = (page, name) => page.getByRole("radio", { name, includeHidden: true });
+
 test.describe("at Halloween", () => {
-  const spooky = page => page.getByRole("button", { name: "Halloween" });
 
   test("the monsters come in costume", async ({ page }) => {
     await page.goto("/?halloween=1");
     await expect(page.locator("body")).toHaveClass(/halloween/);
-    await expect(spooky(page)).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#theme-btn .look-halloween")).toBeVisible();
     await expect(page.locator("#creature .costume")).toHaveCount(1);
   });
 
-  test("the pumpkin switch turns it on and off at any time, and is remembered", async ({ page }) => {
+  test("picking Halloween in the theme chooser turns it on at any time, and is remembered", async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 4, 12, 10, 0));   // May
     await page.goto("/");
-    await expect(spooky(page)).toHaveAttribute("aria-pressed", "false");
+    await expect(themeRadio(page, "Auto")).toBeChecked();
     await expect(page.locator("#creature .costume")).toHaveCount(0);
-    await spooky(page).click();
-    await expect(spooky(page)).toHaveAttribute("aria-pressed", "true");
+    await pickTheme(page, "Halloween");
     await expect(page.locator("body")).toHaveClass(/halloween/);
     await expect(page.locator("#creature .costume")).toHaveCount(1);
     await page.reload();
-    await expect(spooky(page)).toHaveAttribute("aria-pressed", "true");
-    await spooky(page).click();
+    await expect(themeRadio(page, "Halloween")).toBeChecked();
+    await expect(page.locator("body")).toHaveClass(/halloween/);
+    await pickTheme(page, "Everyday");
     await expect(page.locator("#creature .costume")).toHaveCount(0);
     await page.reload();
-    await expect(spooky(page)).toHaveAttribute("aria-pressed", "false");
+    await expect(themeRadio(page, "Everyday")).toBeChecked();
+    await expect(page.locator("body")).not.toHaveClass(/halloween/);
   });
 
-  test("is on in October without touching the switch", async ({ page }) => {
+  test("is on in October on Auto", async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 9, 31, 18, 0));
     await page.goto("/");
-    await expect(spooky(page)).toHaveAttribute("aria-pressed", "true");
+    await expect(themeRadio(page, "Auto")).toBeChecked();
+    await expect(page.locator("body")).toHaveClass(/halloween/);
+  });
+
+  test("the theme chooser closes with a tap elsewhere or Esc, and fits on a small phone", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto("/");
+    const pop = page.locator("#theme-pop");
+    await page.locator("#theme-btn").click();
+    await expect(pop).toBeVisible();
+    await expect(page.locator("#theme-btn")).toHaveAttribute("aria-expanded", "true");
+    const box = await pop.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
+    await page.keyboard.press("Escape");
+    await expect(pop).toBeHidden();
+    await page.locator("#theme-btn").click();
+    await page.mouse.click(180, 600);
+    await expect(pop).toBeHidden();
   });
 
   test("every ingredient has a spooky version", async ({ page }) => {
@@ -392,7 +418,7 @@ test.describe("at Halloween", () => {
     await chip(page, "Toppings").click();
     for (const name of ["Pumpkin pepperonis", "Ghost mushrooms", "Spider olives", "Eyeball peppers", "Candy corn pineapples", "Basil bats"])
       await expect(tool(page, name)).toBeVisible();
-    await spooky(page).click();                        // and back again, straight away
+    await pickTheme(page, "Everyday");                 // and back again, straight away
     await expect(tool(page, "Mushrooms")).toBeVisible();
     await expect(page.locator(".cheese-line")).toHaveText("Cheese");
   });
@@ -407,40 +433,36 @@ test.describe("at Halloween", () => {
 });
 
 test.describe("at Christmas", () => {
-  const merry = page => page.getByRole("button", { name: "Christmas", exact: true });
-  const spooky = page => page.getByRole("button", { name: "Halloween" });
 
   test("the monsters come dressed for Christmas", async ({ page }) => {
     await page.goto("/?christmas=1");
     await expect(page.locator("body")).toHaveClass(/christmas/);
-    await expect(merry(page)).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#theme-btn .look-christmas")).toBeVisible();
     await expect(page.locator("#creature .costume").first()).toBeAttached();
   });
 
-  test("the Christmas tree switch turns it on and off, is remembered, and turns Halloween off", async ({ page }) => {
+  test("the theme chooser picks one theme at a time, is remembered, and Auto goes back to the date", async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 9, 20, 10, 0));   // October: Halloween by the date
     await page.goto("/");
-    await expect(spooky(page)).toHaveAttribute("aria-pressed", "true");
-    await expect(merry(page)).toHaveAttribute("aria-pressed", "false");
-    await merry(page).click();
-    await expect(merry(page)).toHaveAttribute("aria-pressed", "true");
-    await expect(spooky(page)).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("body")).toHaveClass(/halloween/);
+    await pickTheme(page, "Christmas");
     await expect(page.locator("body")).toHaveClass(/christmas/);
     await expect(page.locator("body")).not.toHaveClass(/halloween/);
+    await expect(themeRadio(page, "Auto")).not.toBeChecked();
     await page.reload();
-    await expect(merry(page)).toHaveAttribute("aria-pressed", "true");
-    await spooky(page).click();
-    await expect(merry(page)).toHaveAttribute("aria-pressed", "false");
+    await expect(themeRadio(page, "Christmas")).toBeChecked();
+    await pickTheme(page, "Auto");
+    await expect(page.locator("body")).toHaveClass(/halloween/);
+    await expect(page.locator("body")).not.toHaveClass(/christmas/);
     await page.reload();
-    await expect(merry(page)).toHaveAttribute("aria-pressed", "false");
-    await expect(spooky(page)).toHaveAttribute("aria-pressed", "true");
+    await expect(themeRadio(page, "Auto")).toBeChecked();
   });
 
-  test("is on in December without touching the switch", async ({ page }) => {
+  test("is on in December on Auto", async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 11, 20, 10, 0));
     await page.goto("/");
-    await expect(merry(page)).toHaveAttribute("aria-pressed", "true");
-    await expect(spooky(page)).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("body")).toHaveClass(/christmas/);
+    await expect(page.locator("body")).not.toHaveClass(/halloween/);
   });
 
   test("every ingredient has a Christmas version", async ({ page }) => {
@@ -455,7 +477,7 @@ test.describe("at Christmas", () => {
     await chip(page, "Toppings").click();
     for (const name of ["Star pepperonis", "Snowy mushrooms", "Wreath olives", "Christmas tree peppers", "Candy cane pineapples", "Holly leaves"])
       await expect(tool(page, name)).toBeVisible();
-    await merry(page).click();                        // and back again, straight away
+    await pickTheme(page, "Everyday");                 // and back again, straight away
     await expect(tool(page, "Mushrooms")).toBeVisible();
     await expect(page.locator(".cheese-line")).toHaveText("Cheese");
   });
