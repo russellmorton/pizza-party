@@ -490,3 +490,12 @@ test.describe("at Christmas", () => {
     expect(mute.x + mute.width).toBeLessThanOrEqual(bar.x + bar.width + 1);
   });
 });
+
+test("the theme colour follows the theme", async ({ page }) => {
+  await page.goto("/?christmas=0&halloween=0");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#fff3e2");
+  await page.goto("/?halloween=1");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#2d2347");
+  await page.goto("/?christmas=1");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#1f6b3a");
+});

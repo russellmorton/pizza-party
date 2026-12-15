@@ -125,6 +125,8 @@ function applyHalloween() {
   dressUp(look()); setSpooky(halloween); setMerry(christmas);
   document.body.classList.toggle("halloween", halloween);
   document.body.classList.toggle("christmas", christmas);
+  // the browser's bar matches the tablecloth
+  document.querySelector('meta[name="theme-color"]').content = halloween ? "#2d2347" : christmas ? "#1f6b3a" : "#fff3e2";
   renderTitle();
 }
 applyHalloween();
