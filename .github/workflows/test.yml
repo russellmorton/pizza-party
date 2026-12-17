@@ -30,3 +30,4 @@ jobs:
           path: |
             test-results/
             playwright-report/
+          retention-days: 7
