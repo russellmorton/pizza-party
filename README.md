@@ -1,5 +1,7 @@
 # Pizza Party
 
+![Pizza Party: rolling out the dough and choosing a sauce for a monster's pizza](docs/demo.gif)
+
 A pizza making game for a four-year-old. A hungry monster comes to the counter with an order, and you make its pizza from start to finish in a little kitchen with three stations: the prep board, a brick oven and the counter. The station you're working at gets the most room. Everything works by tapping: tap a tool or ingredient to pick it up, then tap where it should go.
 
 1. **Roll** the ball of dough flat by moving the rolling pin over it. No clicking needed; on a touch screen, rub it with a finger.
